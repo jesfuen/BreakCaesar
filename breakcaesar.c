@@ -4,9 +4,11 @@
 #include <stdlib.h>
 #include <err.h>
 #include <unistd.h>
+#include <math.h>
+
 
 struct Candidate {
-    float distance;
+    float distance[26];
     int bigrams;
     int trigrams;
     int key;
@@ -39,6 +41,23 @@ decrypt_caesar(char *encrypted_text, int key, size_t size)
     }
 
     return decrypted_text;
+}
+
+float
+euclidean_distance(float frequency, int c, char* decrypted_text)
+{
+    int i;
+    int count;
+    // Recibo un caracter a analizar y su frecuencia dada, recorro todo el texto descifrado
+    // para obtener la frecuencia de ese caracter en mi texto descifrado y ya se calcularia la
+    // distancia euclidea
+    while (decrypted_text[i] != '\0') {
+        if (decrypted_text[i] == c) {
+            count++;
+        }
+    }
+
+    
 }
 
 char*
@@ -86,9 +105,38 @@ main(int argc, char *argv[])
 {
 
     size_t size; // Tamaño en bytes 
-    int i; // Clave
+    int i;
+    int key;
     struct Candidate *candidates[26];
     char *buf;
+    char c;
+    float frequency[] = {0.08167f,  // a
+                         0.01492f,  // b
+                         0.02782f,  // c
+                         0.04253f,  // d
+                         0.12702f,  // e
+                         0.02228f,  // f
+                         0.02015f,  // g
+                         0.06094f,  // h
+                         0.06966f,  // i
+                         0.00153f,  // j
+                        0.00772f,  // k
+                        0.04025f,  // l
+                        0.02406f,  // m
+                        0.06749f,  // n
+                        0.07507f,  // o
+                        0.01929f,  // p
+                        0.00095f,  // q
+                        0.05987f,  // r
+                        0.06327f,  // s
+                        0.09056f,  // t
+                        0.02758f,  // u
+                        0.00978f,  // v
+                        0.02360f,  // w
+                        0.00150f,  // x
+                        0.01974f,  // y
+                        0.00074f   // z};
+                        };
 
 
     if (argc != 1) {
@@ -98,22 +146,25 @@ main(int argc, char *argv[])
     buf = readstdin(&size);
 
     // Por cada candidato se crea un struct -> 25 malloc de struct Candidato -> Array de structs Candidato
-    for (i = 0; i <= 25; i++) {
-        candidates[i] = malloc(sizeof(struct Candidate));
+    for (key = 0; key <= 25; key++) {
+        candidates[key] = malloc(sizeof(struct Candidate));
 
-        candidates[i]->key = i;
-        candidates[i]->encryptedsize = size;
-        candidates[i]->text = decrypt_caesar(buf, i, size);
+        candidates[key]->key = key;
+        candidates[key]->encryptedsize = size;
+        candidates[key]->text = decrypt_caesar(buf, key, size);
 
         // Analisis de cada candidato
+        for (i = 0; i <= 25; i++) {
+            candidates[key]->distance[i] = euclidean_distance(frequency[i], i + 60, candidates[key]->text);
+        }
         
     }
 
     free(buf);
 
-    for (i = 0; i <= 25; i++) {
-        free(candidates[i]->text);
-        free(candidates[i]);
+    for (key = 0; key <= 25; key++) {
+        free(candidates[key]->text);
+        free(candidates[key]);
     }
     
     exit(EXIT_SUCCESS);
