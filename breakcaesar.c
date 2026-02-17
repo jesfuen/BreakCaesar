@@ -27,7 +27,7 @@ decrypt_caesar(char *encrypted_text, int key, size_t size)
 {
 
     int c = 0;
-    char *decrypted_text = malloc(size);
+    char *decrypted_text = malloc(size + 1);
 
     while (encrypted_text[c] != '\0') {
         if (encrypted_text[c] >= 'A' && encrypted_text[c] <= 'Z') {
@@ -40,24 +40,37 @@ decrypt_caesar(char *encrypted_text, int key, size_t size)
 
     }
 
+    decrypted_text[c] = '\0';
+
     return decrypted_text;
 }
 
 float
-euclidean_distance(float frequency, int c, char* decrypted_text)
+euclidean_distance(float frequency, int c, char *decrypted_text)
 {
-    int i;
-    int count;
+    int i = 0;
+    float count = 0.0f;
+    float total = 0.0f;
+    float char_frequency;
+    float distance;
     // Recibo un caracter a analizar y su frecuencia dada, recorro todo el texto descifrado
     // para obtener la frecuencia de ese caracter en mi texto descifrado y ya se calcularia la
     // distancia euclidea
     while (decrypted_text[i] != '\0') {
-        if (decrypted_text[i] == c) {
-            count++;
+        if (decrypted_text[i] >= 'A' && decrypted_text[i] <= 'Z') {
+            if (decrypted_text[i] == c) {
+                count++;
+            }
+
+            total++;
         }
+        i++;
     }
 
-    
+    char_frequency = count/total;
+
+    return distance = sqrt(pow(frequency - char_frequency, 2));
+
 }
 
 char*
@@ -109,7 +122,6 @@ main(int argc, char *argv[])
     int key;
     struct Candidate *candidates[26];
     char *buf;
-    char c;
     float frequency[] = {0.08167f,  // a
                          0.01492f,  // b
                          0.02782f,  // c
@@ -155,7 +167,7 @@ main(int argc, char *argv[])
 
         // Analisis de cada candidato
         for (i = 0; i <= 25; i++) {
-            candidates[key]->distance[i] = euclidean_distance(frequency[i], i + 60, candidates[key]->text);
+            candidates[key]->distance[i] = euclidean_distance(frequency[i], i + 'A', candidates[key]->text);
         }
         
     }
